@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    container_name: django_cache_app
+    restart: always
+    ports:
+      - "8001:8000"
+    environment:
+      - DJANGO_DEBUG=1
+      - DJANGO_SECRET_KEY=django-insecure-hvxn%qq=gyw^4*o2lo1#bw0=wh#ux9s8h!=@c608arf_gz3+^7
+    volumes:
+      - media_data:/app/uploads
+      - static_data:/app/static
+
+volumes:
+  media_data:
+  static_data:

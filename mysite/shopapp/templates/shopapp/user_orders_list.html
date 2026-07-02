@@ -1,0 +1,43 @@
+{% extends 'shopapp/base.html' %}
+{% load cache %}
+
+{% block title %}
+  Orders of {{ owner.username }}
+{% endblock %}
+
+{% block body %}
+  <h1>User: {{ owner.first_name|default:owner.username }}</h1>
+
+  {% if orders %}
+    <p>User {{ owner.first_name|default:owner.username }} has placed the following orders:</p>
+
+    {% cache 300 user_orders owner.pk %}
+      <div>
+        {% for order in orders %}
+          <div>
+            <p><a href="{% url 'shopapp:order_details' pk=order.pk %}"
+            >Details #{{ order.pk }}</a></p>
+            <p>Order by {% firstof order.user.first_name order.user.username %}</p>
+            <p>Promocode: <code>{{ order.promocode }}</code></p>
+            <p>Delivery address: {{ order.delivery_address }}</p>
+            <div>
+              Product in order:
+              <ul>
+                {% for product in order.products.all %}
+                  <li>{{ product.name }} for ${{ product.price }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endcache %}
+
+  {% else %}
+    <p>User {{ owner.first_name|default:owner.username }} has no orders yet.</p>
+  {% endif %}
+
+  <div>
+    <a href="{% url 'shopapp:orders_list' %}">Back to all orders</a>
+  </div>
+{% endblock %}
